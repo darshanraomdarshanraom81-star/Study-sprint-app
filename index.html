@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Sprint App</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0f172a;color:#fff;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px}
+.card{background:#1e293b;width:100%;max-width:420px;padding:28px;border-radius:20px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+h1{font-size:28px;margin-bottom:6px}
+p{color:#94a3b8;font-size:14px;margin-bottom:20px}
+input{width:100%;padding:13px;border-radius:10px;border:none;outline:none;font-size:16px;margin-bottom:12px}
+.timer{font-size:64px;font-weight:800;margin:18px 0}
+.btns{display:flex;gap:10px;justify-content:center}
+button{padding:12px 20px;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer}
+.start{background:#22c55e;color:#fff}
+.reset{background:#334155;color:#fff}
+.done{margin-top:18px;background:#0f172a;padding:12px;border-radius:10px}
+#taskShow{font-size:18px;color:#facc15;margin:10px 0;min-height:24px}
+select{width:100%;padding:12px;border-radius:10px;border:none;margin-bottom:12px;font-size:15px}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>📚 Study Sprint</h1>
+<p>One task. Short focus. Finish it!</p>
+<input id="task" type="text" placeholder="Enter your task... e.g. Revise Chapter 1">
+<select id="mins">
+<option value="10">10 Seconds - Test</option>
+<option value="300">5 Minutes</option>
+<option value="1500" selected>25 Minutes - Sprint</option>
+<option value="3000">50 Minutes</option>
+</select>
+<div id="taskShow"></div>
+<div class="timer" id="display">25:00</div>
+<div class="btns">
+<button class="start" onclick="startTimer()">▶ Start</button>
+<button class="reset" onclick="resetTimer()">↺ Reset</button>
+</div>
+<div class="done">✅ Completed Sprints: <b id="count">0</b></div>
+<p style="margin-top:14px">Built by Darshan Rao M</p>
+</div>
+<script>
+let total = 1500, left = 1500, timer = null;
+let count = Number(localStorage.getItem('sprintCount')||0);
+document.getElementById('count').innerText = count;
+document.getElementById('mins').addEventListener('change', function(){
+  total = Number(this.value); left = total; update();
+});
+function update(){
+  let m = Math.floor(left/60), s = left%60;
+  document.getElementById('display').innerText = String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+}
+function startTimer(){
+  let t = document.getElementById('task').value.trim();
+  if(!t){ alert('Please enter a task first!'); return; }
+  document.getElementById('taskShow').innerText = '🎯 Focus: '+t;
+  if(timer) return;
+  timer = setInterval(()=>{
+    left--; update();
+    if(left<=0){
+      clearInterval(timer); timer=null;
+      count++; localStorage.setItem('sprintCount',count);
+      document.getElementById('count').innerText=count;
+      alert('🎉 Sprint Completed! Great job!');
+      left=total; update();
+    }
+  },1000);
+}
+function resetTimer(){
+  clearInterval(timer); timer=null; left=total; update();
+  document.getElementById('taskShow').innerText='';
+}
+update();
+</script>
+</body>
+</html>
